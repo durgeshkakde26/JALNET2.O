@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JALNET | Water Intelligence</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <a class="brand" href="#">
+      <div class="brand-symbol">J</div>
+      <div>
+        <strong>JALNET</strong>
+        <span>WATER INTELLIGENCE</span>
+      </div>
+    </a>
+
+    <div class="sidebar-label">WORKSPACE</div>
+
+    <button class="nav-item active" data-scroll="overview"><span>▦</span> Overview</button>
+    <button class="nav-item" data-scroll="map-section"><span>◎</span> Live water map</button>
+    <button class="nav-item" id="sidebarReport"><span>＋</span> Report a problem</button>
+    <button class="nav-item" data-scroll="reports-section"><span>▤</span> Report history</button>
+
+    <div class="sidebar-label nav-spacer">EMERGENCY SERVICES</div>
+
+    <button class="nav-item" data-scroll="assistance-section"><span>◉</span> Emergency assistance</button>
+    <button class="nav-item" id="sidebarTanker"><span>＋</span> Request a tanker</button>
+
+    <div class="sidebar-bottom">
+      <div class="status-indicator"></div>
+      <div>
+        <strong>Prototype environment</strong>
+        <span>Demonstration data</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">CIVIC WATER MONITORING</div>
+        <h1>Water intelligence dashboard</h1>
+        <p>Monitor local water conditions and coordinate emergency assistance.</p>
+      </div>
+      <button class="primary-btn" id="topReportBtn">＋ Report an issue</button>
+    </header>
+
+    <section id="overview" class="stats-grid">
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>MONITORED ZONES</span>
+          <span class="stat-icon">◎</span>
+        </div>
+        <strong id="zoneCount">04</strong>
+        <small>Illustrative demonstration zones</small>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>WATER DEMAND</span>
+          <span class="stat-icon">↗</span>
+        </div>
+        <strong>315K</strong>
+        <small>Illustrative daily demand units</small>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>REPORTED ISSUES</span>
+          <span class="stat-icon">!</span>
+        </div>
+        <strong id="issueCount">01</strong>
+        <small>Reports saved in this browser</small>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>HIGH PRIORITY</span>
+          <span class="stat-icon">↑</span>
+        </div>
+        <strong id="highCount">02</strong>
+        <small>Illustrative high-demand zones</small>
+      </article>
+
+    </section>
+
+    <!-- WATER MAP -->
+
+    <section class="map-section" id="map-section">
+
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">GEOGRAPHIC OVERVIEW</div>
+          <h2>Water monitoring map</h2>
+          <p>Explore zones, inspect markers and select a location for a report or tanker request.</p>
+        </div>
+
+        <div class="map-actions">
+          <button class="outline-btn" id="resetMap">↺ Reset view</button>
+          <button class="primary-btn small-btn" id="mapReportBtn">＋ Report</button>
+        </div>
+      </div>
+
+      <div class="map-layout">
+
+        <div class="map-card">
+
+          <div class="map-toolbar">
+            <div class="map-live">
+              <span class="live-dot"></span>
+              MAP EXPLORER
+            </div>
+
+            <div class="layer-controls">
+              <label><input type="checkbox" id="demandToggle" checked> Demand zones</label>
+              <label><input type="checkbox" id="complaintToggle" checked> Complaints</label>
+              <label><input type="checkbox" id="tankerToggle" checked> Tanker requests</label>
+            </div>
+          </div>
+
+          <div id="map"></div>
+
+          <div class="map-footer">
+            <span><i class="legend-dot red"></i> High demand</span>
+            <span><i class="legend-dot orange"></i> Moderate demand</span>
+            <span><i class="legend-dot green"></i> Normal</span>
+            <span class="map-hint">Click map to select a location</span>
+          </div>
+
+        </div>
+
+        <aside class="zone-panel">
+
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">LOCAL OVERVIEW</div>
+              <h3>Monitoring zones</h3>
+            </div>
+            <span class="count-pill">04 ZONES</span>
+          </div>
+
+          <div id="zoneList" class="zone-list"></div>
+
+          <div class="map-note">
+            <strong>Data note</strong>
+            <p>Zone values and locations are illustrative demo data, not verified municipal measurements.</p>
+          </div>
+
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- REPORT HISTORY -->
+
+    <section class="reports-section" id="reports-section">
+
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">CITIZEN FEEDBACK</div>
+          <h2>Recent reports</h2>
+          <p>Issues submitted from this browser demonstration.</p>
+        </div>
+
+        <span class="count-pill" id="reportTotal">01 REPORT</span>
+      </div>
+
+      <div class="reports-card">
+        <div class="table-header">
+          <span>REPORT DETAILS</span>
+          <span>LOCATION</span>
+          <span>STATUS</span>
+          <span>REPORT ID</span>
+        </div>
+
+        <div id="reportList"></div>
+      </div>
+
+    </section>
+
+    <!-- EMERGENCY WATER ASSISTANCE -->
+
+    <section class="assistance-section" id="assistance-section">
+
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">EMERGENCY WATER SUPPORT</div>
+          <h2>Emergency water assistance</h2>
+          <p>Submit and track demo tanker assistance requests.</p>
+        </div>
+
+        <button class="primary-btn" id="requestTankerBtn">＋ Request water tanker</button>
+      </div>
+
+      <div class="assistance-stats">
+
+        <article class="mini-stat">
+          <span>REQUESTS RECEIVED</span>
+          <strong id="tankerTotal">08</strong>
+          <small>All demo requests</small>
+        </article>
+
+        <article class="mini-stat">
+          <span>IN PROGRESS</span>
+          <strong id="tankerProgress">05</strong>
+          <small>Awaiting completion</small>
+        </article>
+
+        <article class="mini-stat">
+          <span>COMPLETED</span>
+          <strong id="tankerCompleted">03</strong>
+          <small>Delivery marked complete</small>
+        </article>
+
+      </div>
+
+      <div class="tracking-highlight">
+
+        <div>
+          <span class="eyebrow">SAMPLE TRACKING JOURNEY</span>
+          <h3>Request tracking · JAL-TK-1024</h3>
+          <p>Example request showing the tanker coordination workflow.</p>
+        </div>
+
+        <span class="demo-tag">DEMO TRACKING</span>
+
+        <div class="tracking-steps">
+
+          <div class="tracking-step done">
+            <span>1</span>
+            <div>
+              <strong>Request submitted</strong>
+              <small>Completed</small>
+            </div>
+          </div>
+
+          <div class="tracking-step done">
+            <span>2</span>
+            <div>
+              <strong>Request verified</strong>
+              <small>Completed</small>
+            </div>
+          </div>
+
+          <div class="tracking-step current">
+            <span>3</span>
+            <div>
+              <strong>Tanker assigned</strong>
+              <small>In progress</small>
+            </div>
+          </div>
+
+          <div class="tracking-step">
+            <span>4</span>
+            <div>
+              <strong>Delivery completed</strong>
+              <small>Awaiting update</small>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="section-heading request-heading">
+        <div>
+          <div class="eyebrow">REQUEST MANAGEMENT</div>
+          <h2>Assistance request history</h2>
+          <p>Use the status control to simulate administrator updates.</p>
+        </div>
+
+        <span class="count-pill" id="tankerReportTotal">08 REQUESTS</span>
+      </div>
+
+      <div class="reports-card">
+
+        <div class="table-header tanker-table-head">
+          <span>REQUESTER / NEED</span>
+          <span>LOCATION</span>
+          <span>STATUS</span>
+          <span>TRACKING ID</span>
+        </div>
+
+        <div id="tankerList"></div>
+
+      </div>
+
+      <div class="demo-disclaimer">
+        Prototype only: requests are stored in this browser and are not sent to a municipal office or tanker operator.
+      </div>
+
+    </section>
+
+    <footer>
+      <span>JALNET · Civic Water Intelligence</span>
+      <span>Prototype demonstration · Not connected to municipal systems</span>
+    </footer>
+
+  </main>
+</div>
+
+<!-- REPORT MODAL -->
+
+<div class="modal-backdrop" id="reportModal">
+
+  <div class="modal">
+
+    <div class="modal-header">
+      <div>
+        <div class="eyebrow">CITIZEN REPORTING</div>
+        <h2>Report a water problem</h2>
+        <p>Share the issue so it can be recorded in this demo.</p>
+      </div>
+
+      <button class="close-btn" id="closeModal" aria-label="Close">×</button>
+    </div>
+
+    <form id="reportForm">
+
+      <div class="form-grid">
+
+        <div class="field">
+          <label for="reporterName">Your name *</label>
+          <input id="reporterName" required maxlength="60" placeholder="Enter your name">
+        </div>
+
+        <div class="field">
+          <label for="reporterPhone">Contact number</label>
+          <input id="reporterPhone" inputmode="tel" maxlength="15" placeholder="Optional">
+        </div>
+
+      </div>
+
+      <div class="field">
+        <label for="issueType">Problem category *</label>
+        <select id="issueType" required>
+          <option value="">Select a problem</option>
+          <option>Water leakage</option>
+          <option>No water supply</option>
+          <option>Low water pressure</option>
+          <option>Contaminated water</option>
+          <option>Overflowing water</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="issueDescription">Describe the problem *</label>
+        <textarea id="issueDescription" required maxlength="500" rows="4" placeholder="Describe what is happening..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Problem location *</label>
+
+        <div class="location-picker">
+          <div class="location-text" id="locationText">No location selected</div>
+          <button type="button" class="outline-btn" id="chooseLocation">Select on map</button>
+        </div>
+
+        <small class="field-help">Choose this option, then click the map.</small>
+      </div>
+
+      <div class="field">
+        <label for="issuePhoto">Upload a photo</label>
+
+        <label class="upload-box" for="issuePhoto">
+          <span class="upload-icon">↑</span>
+          <strong>Choose an image</strong>
+          <span>JPG, PNG or WEBP · Maximum 1 MB</span>
+        </label>
+
+        <input type="file" id="issuePhoto" accept="image/*" hidden>
+        <div id="photoPreview" class="photo-preview"></div>
+      </div>
+
+      <div id="formError" class="form-error"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="outline-btn" id="cancelReport">Cancel</button>
+        <button type="submit" class="primary-btn">Submit report →</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<!-- TANKER REQUEST MODAL -->
+
+<div class="modal-backdrop" id="tankerModal">
+
+  <div class="modal">
+
+    <div class="modal-header">
+      <div>
+        <div class="eyebrow">EMERGENCY WATER ASSISTANCE</div>
+        <h2>Request a water tanker</h2>
+        <p>Enter the details required for this demonstration request.</p>
+      </div>
+
+      <button class="close-btn" id="closeTankerModal" aria-label="Close">×</button>
+    </div>
+
+    <form id="tankerForm">
+
+      <div class="form-grid">
+
+        <div class="field">
+          <label for="tankerName">Requester name *</label>
+          <input id="tankerName" maxlength="60" required placeholder="Full name">
+        </div>
+
+        <div class="field">
+          <label for="tankerPhone">Contact number *</label>
+          <input id="tankerPhone" maxlength="15" inputmode="tel" required placeholder="Mobile number">
+        </div>
+
+        <div class="field">
+          <label for="householdSize">People requiring water *</label>
+          <input id="householdSize" type="number" min="1" max="999" required placeholder="e.g. 5">
+        </div>
+
+        <div class="field">
+          <label for="waterQuantity">Estimated water required *</label>
+          <select id="waterQuantity" required>
+            <option value="">Select quantity</option>
+            <option>500 litres</option>
+            <option>1,000 litres</option>
+            <option>2,000 litres</option>
+            <option>3,000 litres</option>
+            <option>5,000 litres</option>
+            <option>More than 5,000 litres</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="urgency">Urgency level *</label>
+          <select id="urgency" required>
+            <option value="">Select urgency</option>
+            <option>Critical</option>
+            <option>High</option>
+            <option>Normal</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="tankerArea">Area / locality *</label>
+          <input id="tankerArea" maxlength="100" required placeholder="e.g. Butibori East">
+        </div>
+
+      </div>
+
+      <div class="field">
+        <label for="tankerLandmark">Nearby landmark *</label>
+        <input id="tankerLandmark" maxlength="120" required placeholder="School, shop, main road...">
+      </div>
+
+      <div class="field">
+        <label for="tankerNotes">Additional instructions</label>
+        <textarea id="tankerNotes" maxlength="400" rows="3" placeholder="Access details or other useful information (optional)"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Delivery location *</label>
+
+        <div class="location-picker">
+          <div class="location-text" id="tankerLocationText">No location selected</div>
+          <button type="button" class="outline-btn" id="chooseTankerLocation">Select on map</button>
+        </div>
+
+        <small class="field-help">Select this, then click the map to pin the delivery location.</small>
+      </div>
+
+      <div id="tankerError" class="form-error"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="outline-btn" id="cancelTanker">Cancel</button>
+        <button type="submit" class="primary-btn">Submit assistance request →</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<!-- REPORT SUCCESS -->
+
+<div class="modal-backdrop" id="successModal">
+
+  <div class="success-card">
+    <div class="success-check">✓</div>
+    <div class="eyebrow">REPORT RECORDED</div>
+    <h2>Submission successful</h2>
+    <p>Your report has been saved in this browser demonstration.</p>
+
+    <div class="ticket-box">
+      <span>YOUR REPORT ID</span>
+      <strong id="successId">JAL-00000</strong>
+    </div>
+
+    <button class="primary-btn full-btn" id="successDone">Done</button>
+  </div>
+
+</div>
+
+<!-- TANKER SUCCESS -->
+
+<div class="modal-backdrop" id="tankerSuccessModal">
+
+  <div class="success-card">
+    <div class="success-check">✓</div>
+    <div class="eyebrow">REQUEST RECORDED</div>
+    <h2>Assistance request created</h2>
+    <p>Your demo request has been saved locally. Use the tracking ID below.</p>
+
+    <div class="ticket-box">
+      <span>YOUR TRACKING ID</span>
+      <strong id="tankerSuccessId">JAL-TK-0000</strong>
+    </div>
+
+    <button class="primary-btn full-btn" id="tankerSuccessDone">View request</button>
+  </div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
